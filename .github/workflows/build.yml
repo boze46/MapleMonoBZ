@@ -1,4 +1,4 @@
-name: Build MapleMono-BozeFlavor
+name: Build MapleMonoBZ
 
 on:
   workflow_dispatch:
@@ -43,7 +43,7 @@ jobs:
       - name: Patch 上游命名（所有字重归入同一 family）
         run: python scripts/patch-family-names.py maple
 
-      - name: 应用 BozeFlavor 配置（hinted 基准）
+      - name: 应用 MapleMonoBZ 配置（hinted 基准）
         env:
           WIDTH: ${{ matrix.width }}
         run: |
@@ -65,7 +65,7 @@ jobs:
         run: |
           python build.py --dry | sed 's/^font_config: //' > hinted-config.json
 
-      - name: 切换 unhinted 预设（2K）
+      - name: 切换 unhinted 预设（中英文统一关闭 hinting，2K）
         run: |
           python - <<'EOF'
           import json
@@ -146,13 +146,13 @@ jobs:
 
           row() {
             p="$1"; label="$2"
-            echo "| ${label} | $(dl2 "MapleBoze${p}-NF-CN.zip" "下载" "MapleBoze${p}-NF-CN-unhinted.zip" "unhinted") |"
+            echo "| ${label} | $(dl2 "MapleMonoBZ${p}-NF-CN.zip" "下载" "MapleMonoBZ${p}-NF-CN-unhinted.zip" "unhinted") |"
           }
 
           {
             echo "### 下载"
             echo ""
-            echo "只发布 NF-CN 静态 TTF（Nerd 图标 + 中文，图标单宽 mono）。主链接为 hinted（≤1080p），括号内为 unhinted（≥2K）。NR = 拉丁 550 / 中文 1100，SL = 拉丁 500 / 中文 1000（Sarasa Term SC 同款 2:1 字距）。"
+            echo "只发布 NF-CN 静态 TTF（Nerd 图标 + 中文）。主链接为 hinted（≤1080p），括号内为 unhinted（≥2K）。NR = 拉丁 550 / 中文 1100，SL = 拉丁 500 / 中文 1000（Sarasa Term SC 同款 2:1 字距）。"
             echo ""
             echo "| 宽度 | TTF（NF-CN） |"
             echo "| :--- | :---: |"
@@ -164,7 +164,7 @@ jobs:
             echo "### 构建参数"
             echo ""
             echo "- upstream: subframe7536/maple-font@${{ inputs.upstream_ref }}"
-            echo "- 四套预设：width（narrow/slim）× hint（hinted=1080p / unhinted=2K），nerd_font.mono=true，未使用 --normal"
+            echo "- 四套预设：width（narrow/slim）× hint（hinted=1080p / unhinted=2K），nerd_font.mono=false，enable_ligature=false，未使用 --normal"
             echo ""
             echo "<details>"
             echo "<summary>四套预设的合并配置</summary>"
@@ -183,5 +183,5 @@ jobs:
           } > NOTES.md
           echo "$files" | xargs gh release create "$TAG" \
             --latest \
-            --title "MapleMono-BozeFlavor $TAG" \
+            --title "MapleMonoBZ $TAG" \
             --notes-file NOTES.md

@@ -1,33 +1,35 @@
-# MapleBoze
+# MapleMonoBZ
 
-[Maple Mono](https://github.com/subframe7536/maple-font) v7 的个人定制构建。一套配置产出四套字体：宽度（NR / SL）× 提示（hinted / unhinted）。仓库只存放配置与 CI workflow，字体在 GitHub Actions 构建并发布到 [Releases](https://github.com/boze46/MapleBoze/releases)。
+[Maple Mono](https://github.com/subframe7536/maple-font) v7 的个人定制构建。一套配置产出四套字体：宽度（NR / SL）× 提示（hinted / unhinted）。仓库只存放配置与 CI workflow，字体在 GitHub Actions 构建并发布到 [Releases](https://github.com/boze46/MapleMonoBZ/releases)。
 
 ## 产出
 
 下载表格与 Release notes 中的同款，此处使用 `latest/download` 固定直链——zip 文件名在各次 Release 之间保持不变（nix 用 `fetchurl` 拉取，升级 = 改一次 hash）。
 
-只发布 NF-CN 静态 TTF（Nerd 图标 + 中文，图标单宽 mono）。主链接为 hinted（≤1080p），括号内为 unhinted（≥2K）。
+只发布 NF-CN 静态 TTF（Nerd 图标 + 中文）。主链接为 hinted（≤1080p），括号内为 unhinted（≥2K）。
 
 | 宽度 | TTF（NF-CN） |
 | :--- | :---: |
-| NR（550/1100） | [📦 下载](https://github.com/boze46/MapleBoze/releases/latest/download/MapleBozeNR-NF-CN.zip) ([📦 unhinted](https://github.com/boze46/MapleBoze/releases/latest/download/MapleBozeNR-NF-CN-unhinted.zip)) |
-| SL（500/1000） | [📦 下载](https://github.com/boze46/MapleBoze/releases/latest/download/MapleBozeSL-NF-CN.zip) ([📦 unhinted](https://github.com/boze46/MapleBoze/releases/latest/download/MapleBozeSL-NF-CN-unhinted.zip)) |
+| NR（550/1100） | [📦 下载](https://github.com/boze46/MapleMonoBZ/releases/latest/download/MapleMonoBZNR-NF-CN.zip) ([📦 unhinted](https://github.com/boze46/MapleMonoBZ/releases/latest/download/MapleMonoBZNR-NF-CN-unhinted.zip)) |
+| SL（500/1000） | [📦 下载](https://github.com/boze46/MapleMonoBZ/releases/latest/download/MapleMonoBZSL-NF-CN.zip) ([📦 unhinted](https://github.com/boze46/MapleMonoBZ/releases/latest/download/MapleMonoBZSL-NF-CN-unhinted.zip)) |
 
 ## 基础信息
 
-- 字体族名：`Maple Boze NR` / `Maple Boze SL`（NF、CN 变体与主字体同名；同宽度只装一套）
+- 字体族名：`Maple Mono BZ NR` / `Maple Mono BZ SL`（NF、CN 变体与主字体同名；同宽度只装一套）
 - 上游：subframe7536/maple-font v7 线，当前 v7.9（commit `5ee93150fbafe59dc805c2f64ad879fd14c3ce78`），workflow 可指定 ref
-- 连字开启；未使用 `--normal` 预设
+- 连字关闭（`enable_ligature: false`）；未使用 `--normal` 预设
 - 原始 playground 导出记录见 [font.md](./font.md)，构建实际读取 [config.json](./config.json)
 
 ## Flavor 内容
 
 相对上游默认配置的关键改动：
 
-- `nerd_font.mono: true` — Nerd Font 图标全部单宽，终端图标对齐（与 Sarasa Term SC Nerd 行为一致）
+- `enable_ligature: false` — 关闭连字
+- `nerd_font.mono: false` — Nerd Font 图标不强制单宽
+- `cn.use_hinted: true` — hinted 构建中英文统一走 hinting；workflow 的 unhinted 构建把 `use_hinted` 与 `cn.use_hinted` 一起关掉
 - `cn.narrow: false` — 保持中英 2:1 与等宽字体标志（开启会破坏 2:1 与等宽识别，slim 下还是上游 v7.9 的 no-op 分支）
 - `width` 由 CI 按 matrix 注入 `narrow`（550/1100）或 `slim`（500/1000，Sarasa 同款字距）
-- 冻结启用（`feature_freeze` 置 `enable`）：`cv01 cv02 cv03 cv07 cv10 cv33 cv34 cv35 cv36 cv40 cv43 cv61 cv66 ss03 ss04 ss05 ss06 ss07 ss08`
+- 冻结启用（`feature_freeze` 置 `enable`）：`cv01 cv02 cv03 cv07 cv10 cv33 cv34 cv35 cv36 cv40 cv43 cv61 cv62 cv64 cv96 cv97 cv98 ss01 ss02 ss04 ss05 ss06 ss07 ss08 zero`
 
 <details>
 <summary>完整 config.json</summary>
@@ -35,10 +37,10 @@
 ```json
 {
   "$schema": "./source/schema.json",
-  "family_name": "Maple Boze",
+  "family_name": "Maple Mono BZ",
   "use_hinted": true,
   "pool_size": 4,
-  "enable_ligature": true,
+  "enable_ligature": false,
   "ttfautohint_param": {},
   "github_mirror": "github.com",
   "infinite_arrow": null,
@@ -82,18 +84,18 @@
     "cv43": "enable",
     "cv44": "ignore",
     "cv61": "enable",
-    "cv62": "ignore",
+    "cv62": "enable",
     "cv63": "ignore",
-    "cv64": "ignore",
+    "cv64": "enable",
     "cv65": "ignore",
-    "cv66": "enable",
-    "cv96": "ignore",
-    "cv97": "ignore",
-    "cv98": "ignore",
+    "cv66": "ignore",
+    "cv96": "enable",
+    "cv97": "enable",
+    "cv98": "enable",
     "cv99": "ignore",
-    "ss01": "ignore",
-    "ss02": "ignore",
-    "ss03": "enable",
+    "ss01": "enable",
+    "ss02": "enable",
+    "ss03": "ignore",
     "ss04": "enable",
     "ss05": "enable",
     "ss06": "enable",
@@ -102,12 +104,12 @@
     "ss09": "ignore",
     "ss10": "ignore",
     "ss11": "ignore",
-    "zero": "ignore"
+    "zero": "enable"
   },
   "nerd_font": {
     "enable": true,
     "version": "3.4.0",
-    "mono": true,
+    "mono": false,
     "propo": false,
     "use_font_patcher": false,
     "glyphs": [

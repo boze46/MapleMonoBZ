@@ -6,9 +6,9 @@
 1. family 命名:上游把技术后缀拼进 NameID1 —— 宽度(NR/SL,来自
    `_update_family_names`)、Nerd Font(`NFMono`)、中文字集(`CN`)。
    加上 config.json 里的 `Flavor`,最终是
-   "Maple Boze NR NFMono CN"。本脚本去掉 NF/CN 两段,
-   配合 config.json 的 `family_name: "Maple Boze"` 得到
-   "Maple Boze NR" / "Maple Boze SL"。宽度后缀必须保留:workflow
+   "Maple Mono BZ NR NFMono CN"。本脚本去掉 NF/CN 两段,
+   配合 config.json 的 `family_name: "Maple Mono BZ"` 得到
+   "Maple Mono BZ NR" / "Maple Mono BZ SL"。宽度后缀必须保留:workflow
    的 matrix 同时构建两套,zip 名 = family_name_compact + 目录名,
    去掉后两套 zip 会重名。
 
@@ -18,7 +18,7 @@
    NameID2 存字重、不写 NameID16/17。
 
 3. 文件名与 PostScript 名:去掉 `NFMono`/`NFMono-CN` 前缀,产物叫
-   `MapleBozeNR-Regular.ttf`,PS 名为 `MapleBozeNR-Regular`。只归档
+   `MapleMonoBZNR-Regular.ttf`,PS 名为 `MapleMonoBZNR-Regular`。只归档
    NF-CN 静态 TTF;OTF 转 CFF 对部分中文字重会静默失败,WOFF2 单字重
    压缩约 80 秒,两者都不发布。
 
@@ -40,7 +40,7 @@ REPLACEMENTS = [
             is_italic,
         )''',
         '''    else:
-        # BozeFlavor: 非 RIBBI 字重也用基础家族名作 NameID1,字重放
+        # MapleMonoBZ: 非 RIBBI 字重也用基础家族名作 NameID1,字重放
         # NameID2 且不写 NameID16/17,让 fontconfig 归为一个 family。
         return (
             "",
