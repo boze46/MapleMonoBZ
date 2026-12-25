@@ -116,6 +116,7 @@ jobs:
           path: dist
 
       - name: Publish release
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -125,8 +126,10 @@ jobs:
           BASE="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
 
           dl() {
-            name="$1"; label="${2:-下载}"
-            if find dist/fonts-narrow dist/fonts-slim -name "$name" -print -quit 2>/dev/null | grep -q .; then
+            dir="$1"; pattern="$2"; label="${3:-下载}"
+            found="$(find "$dir" -maxdepth 1 -type f -name "$pattern" -print -quit 2>/dev/null)"
+            if [ -n "$found" ]; then
+              name="$(basename "$found")"
               echo "[📦 ${label}](${BASE}/${name})"
             else
               echo "—"
@@ -134,7 +137,9 @@ jobs:
           }
 
           dl2() {
-            mlink="$(dl "$1" "$2")"; alink="$(dl "$3" "$4")"
+            dir="$1"; mpat="$2"; mlabel="$3"; apat="$4"; alabel="$5"
+            mlink="$(dl "$dir" "$mpat" "$mlabel")"
+            alink="$(dl "$dir" "$apat" "$alabel")"
             if [ "$mlink" = "—" ]; then
               echo "$alink"
             elif [ "$alink" = "—" ]; then
@@ -145,8 +150,8 @@ jobs:
           }
 
           row() {
-            p="$1"; label="$2"
-            echo "| ${label} | $(dl2 "MapleMonoBZ${p}-NF-CN.zip" "下载" "MapleMonoBZ${p}-NF-CN-unhinted.zip" "unhinted") |"
+            dir="$1"; label="$2"
+            echo "| ${label} | $(dl2 "$dir" "*-NF-CN.zip" "下载" "*-NF-CN-unhinted.zip" "unhinted") |"
           }
 
           {
@@ -156,8 +161,8 @@ jobs:
             echo ""
             echo "| 宽度 | TTF（NF-CN） |"
             echo "| :--- | :---: |"
-            row NR "NR（550/1100）"
-            row SL "SL（500/1000）"
+            row dist/fonts-narrow "NR（550/1100）"
+            row dist/fonts-slim "SL（500/1000）"
             echo ""
             echo "---"
             echo ""
@@ -185,3 +190,67 @@ jobs:
             --latest \
             --title "MapleMonoBZ $TAG" \
             --notes-file NOTES.md
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Update sources.json for Nix flake
+        env:
+          TAG: ${{ steps.publish.outputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'EOF'
+          import base64
+          import hashlib
+          import json
+          import os
+          import pathlib
+          import sys
+
+          specs = [
+              ("nr", "dist/fonts-narrow", "*-NF-CN.zip", "NR 550/1100, hinted"),
+              ("nr-unhinted", "dist/fonts-narrow", "*-NF-CN-unhinted.zip", "NR 550/1100, unhinted"),
+              ("sl", "dist/fonts-slim", "*-NF-CN.zip", "SL 500/1000, hinted"),
+              ("sl-unhinted", "dist/fonts-slim", "*-NF-CN-unhinted.zip", "SL 500/1000, unhinted"),
+          ]
+
+          assets = {}
+          for key, directory, pattern, description in specs:
+              matches = sorted(pathlib.Path(directory).glob(pattern))
+              if len(matches) != 1:
+                  print(
+                      f"::error::期望 {directory}/{pattern} 匹配 1 个文件，实际 {len(matches)} 个: {matches}",
+                      file=sys.stderr,
+                  )
+                  sys.exit(1)
+              path = matches[0]
+              h = hashlib.sha256()
+              with path.open("rb") as f:
+                  for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                      h.update(chunk)
+              sri = "sha256-" + base64.b64encode(h.digest()).decode("ascii")
+              assets[key] = {
+                  "file": path.name,
+                  "hash": sri,
+                  "description": description,
+              }
+
+          data = {
+              "repo": os.environ["REPO"],
+              "tag": os.environ["TAG"],
+              "assets": assets,
+          }
+          pathlib.Path("sources.json").write_text(
+              json.dumps(data, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8",
+          )
+          EOF
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sources.json
+          if git diff --cached --quiet; then
+            echo "sources.json 无变化，跳过提交"
+          else
+            git commit -m "chore(nix): update sources.json for ${TAG}"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi

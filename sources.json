@@ -1,0 +1,26 @@
+{
+  "repo": "boze46/MapleMonoBZ",
+  "tag": "v2026.12.24-075656",
+  "assets": {
+    "nr": {
+      "file": "MapleMonoBzNLNR-NF-CN.zip",
+      "hash": "sha256-2E/mchEkJA3DnsvykZij77IoYRGeQUmgtAMfzZD0S2s=",
+      "description": "NR 550/1100, hinted"
+    },
+    "nr-unhinted": {
+      "file": "MapleMonoBzNLNR-NF-CN-unhinted.zip",
+      "hash": "sha256-WyLXoErlvFKnOdGKPZdiM3URM+nkH1abJA7H7mqO0cM=",
+      "description": "NR 550/1100, unhinted"
+    },
+    "sl": {
+      "file": "MapleMonoBzNLSL-NF-CN.zip",
+      "hash": "sha256-82fo6xzCx3C0ZOl6ky/wIf2XzEM+ffbTVLntiu6nks8=",
+      "description": "SL 500/1000, hinted"
+    },
+    "sl-unhinted": {
+      "file": "MapleMonoBzNLSL-NF-CN-unhinted.zip",
+      "hash": "sha256-zuWmgR3pNTy8V+yu2Vfq0leBg590Lhy4UNJFqr64PJQ=",
+      "description": "SL 500/1000, unhinted"
+    }
+  }
+}

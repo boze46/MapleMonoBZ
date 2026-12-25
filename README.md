@@ -4,18 +4,66 @@
 
 ## 产出
 
-下载表格与 Release notes 中的同款，此处使用 `latest/download` 固定直链——zip 文件名在各次 Release 之间保持不变（nix 用 `fetchurl` 拉取，升级 = 改一次 hash）。
+下载表格与 Release notes 中的同款，此处使用 `latest/download` 固定直链方便手动下载。Nix / Home Manager 请见下方 [Nix / Home Manager 安装](#nix--home-manager-安装)（通过 `flake.nix` + `sources.json` 固定具体 Release tag 与 hash，避免 `latest/download` 漂移导致 hash mismatch）。
 
 只发布 NF-CN 静态 TTF（Nerd 图标 + 中文）。主链接为 hinted（≤1080p），括号内为 unhinted（≥2K）。
 
 | 宽度 | TTF（NF-CN） |
 | :--- | :---: |
-| NR（550/1100） | [📦 下载](https://github.com/boze46/MapleMonoBZ/releases/latest/download/MapleMonoBZNR-NF-CN.zip) ([📦 unhinted](https://github.com/boze46/MapleMonoBZ/releases/latest/download/MapleMonoBZNR-NF-CN-unhinted.zip)) |
-| SL（500/1000） | [📦 下载](https://github.com/boze46/MapleMonoBZ/releases/latest/download/MapleMonoBZSL-NF-CN.zip) ([📦 unhinted](https://github.com/boze46/MapleMonoBZ/releases/latest/download/MapleMonoBZSL-NF-CN-unhinted.zip)) |
+| NR（550/1100） | [📦 下载](https://github.com/boze46/MapleMonoBZ/releases/latest/download/MapleMonoBzNLNR-NF-CN.zip) ([📦 unhinted](https://github.com/boze46/MapleMonoBZ/releases/latest/download/MapleMonoBzNLNR-NF-CN-unhinted.zip)) |
+| SL（500/1000） | [📦 下载](https://github.com/boze46/MapleMonoBZ/releases/latest/download/MapleMonoBzNLSL-NF-CN.zip) ([📦 unhinted](https://github.com/boze46/MapleMonoBZ/releases/latest/download/MapleMonoBzNLSL-NF-CN-unhinted.zip)) |
+
+## Nix / Home Manager 安装
+
+本仓库提供 `flake.nix` 与 `sources.json`，CI 每次发布 Release 后会自动回写固定 tag 与 SRI hash。
+
+### 1. 在 Home Manager `flake.nix` 中添加 input
+
+```nix
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    maple-mono-bz.url = "github:boze46/MapleMonoBZ";
+  };
+}
+```
+
+### 2. 在 `home.nix` 中安装字体
+
+同宽度只装一套（hinted / unhinted 族名相同），可选包：`nr`（默认）、`nr-unhinted`、`sl`、`sl-unhinted`。
+
+```nix
+{ pkgs, inputs, ... }:
+{
+  # 非 NixOS（如 CachyOS / Arch）必须开启，否则系统应用扫描不到 HM 字体
+  fonts.fontconfig.enable = true;
+
+  home.packages = [
+    inputs.maple-mono-bz.packages.${pkgs.system}.nr # 或 nr-unhinted / sl / sl-unhinted
+  ];
+}
+```
+
+也提供 `overlays.default`，启用后可通过 `pkgs.maple-mono-bz.nr`（及 `nr-unhinted` / `sl` / `sl-unhinted`）引用。
+
+### 3. 更新与验证
+
+```bash
+# 上游发版后更新 flake.lock
+nix flake update maple-mono-bz
+home-manager switch
+
+# 验证字体已被 fontconfig 识别
+fc-list : family style file | grep -i "Maple Mono"
+```
 
 ## 基础信息
 
-- 字体族名：`Maple Mono BZ NR` / `Maple Mono BZ SL`（NF、CN 变体与主字体同名；同宽度只装一套）
+- 字体族名：`Maple Mono Bz NL NR` / `Maple Mono Bz NL SL`（上游会对 `BZ` 转 Title Case 为 `Bz`，并在关闭连字时追加 `NL`；NF、CN 变体与主字体同名，同宽度只装一套）
 - 上游：subframe7536/maple-font v7 线，当前 v7.9（commit `5ee93150fbafe59dc805c2f64ad879fd14c3ce78`），workflow 可指定 ref
 - 连字关闭（`enable_ligature: false`）；未使用 `--normal` 预设
 - 原始 playground 导出记录见 [font.md](./font.md)，构建实际读取 [config.json](./config.json)
